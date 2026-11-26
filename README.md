@@ -4,6 +4,13 @@
 
 VoxDesk sits in the Windows tray. When a WhatsApp call (or a cellular call through Microsoft Phone Link) comes in, it picks up, and an [ElevenLabs](https://elevenlabs.io) conversational agent talks to the caller: it greets them, takes a message, follows the language they speak, says goodbye and hangs up. You get the summary and the full transcript afterwards. You can also ask it to call someone with a task ("confirm tomorrow's 1 pm meeting"), from the app or from an AI assistant such as Claude, Gemini, Antigravity or ChatGPT through MCP.
 
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" width="270" alt="Dashboard: the service is listening, both lines are running, and there is a form for a new call">
+  <img src="docs/screenshots/transcript.png" width="270" alt="A call transcript: the assistant takes a message from a caller">
+  <img src="docs/screenshots/settings.png" width="270" alt="Settings: name, voice and the languages the assistant speaks">
+</p>
+<p align="center"><sub>Dashboard · a call transcript · settings (demo data)</sub></p>
+
 It is an open-source experiment that shows what can be built by joining a voice agent, desktop automation and a virtual audio cable. **Read the [disclaimer](#disclaimer) before you use it.**
 
 ---
@@ -64,6 +71,8 @@ pythonw VoxDesk.pyw
 ```
 
 Then follow the **Setup** tab: it walks you through the [four steps](docs/SETUP.md) (API key, audio, create your assistant, turn it on).
+
+<p align="center"><img src="docs/screenshots/setup.png" width="320" alt="The Setup tab: step-by-step guide to add the ElevenLabs API key and route the audio"></p>
 
 ## Using it
 
