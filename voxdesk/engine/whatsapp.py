@@ -325,6 +325,15 @@ def chat_matches(title, number, names=(), self_chat=False) -> bool:
     return self_chat and low.endswith("(you)")
 
 
+def box_belongs(box_name, title) -> bool:
+    """The message box is named "Type a message to <title>" (without the " (You)" of your own chat)."""
+    if not title:
+        return True
+    name = (box_name or "").replace(" ", " ").strip()
+    t = re.sub(r"\s*\(you\)\s*$", "", title, flags=re.I).strip()
+    return name.endswith(t)
+
+
 def chat_confirmed(before, after, number, names=(), self_chat=False) -> bool:
     """The chat open after the deep link is the target: it changed, or it matches the target."""
     if not after:
@@ -420,7 +429,7 @@ def send_message(number, text, names=(), self_chat=False, timeout=20):
         return False
     title = chat_title(win)
     box = auto.EditControl(searchFromControl=win, RegexName=r"^Type a message.*", searchDepth=45)
-    if not box.Exists(3, 0.3) or (title and not box.Name.replace("\xa0", " ").strip().endswith(title)):
+    if not box.Exists(3, 0.3) or not box_belongs(box.Name, title):
         return False                              # the box belongs to another chat: don't paste
     try:
         old_clip = auto.GetClipboardText()

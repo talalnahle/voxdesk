@@ -16,3 +16,11 @@ def test_opened_chat_must_change_or_match():
     assert not chat_confirmed("Old chat", "Old chat", num)              # still the old one
     assert chat_confirmed("Sam", "Sam", num, names=["Sam"])             # target was already open
     assert not chat_confirmed("Old chat", None, num)                    # nothing open
+
+
+def test_message_box_belongs_to_chat():
+    from voxdesk.engine.whatsapp import box_belongs
+    assert box_belongs("Type a message to @me", "@me (You)")          # self chat drops "(You)"
+    assert box_belongs("Type a message to Sam Doe", "Sam Doe")
+    assert not box_belongs("Type a message to Someone", "Sam Doe")
+    assert box_belongs("Type a message", None)                         # no title to compare
