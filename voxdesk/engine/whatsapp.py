@@ -332,6 +332,51 @@ def chat_confirmed(before, after, number, names=(), self_chat=False) -> bool:
     return after != before or chat_matches(after, number, names, self_chat)
 
 
+PHONE_TEXT = re.compile(r"\+[\d \-]{8,}")
+
+
+def _drawer_close(win):
+    """The Close button of the contact-info panel (never the window's own Close)."""
+    top = win.BoundingRectangle.top
+    for c, _ in auto.WalkControl(win, maxDepth=45):
+        try:
+            if (c.ControlTypeName == "ButtonControl" and (c.Name or "") == "Close"
+                    and (c.AutomationId or "") != "Close" and c.BoundingRectangle.top > top + 60
+                    and c.BoundingRectangle.width() > 0):
+                return c
+        except Exception:
+            pass
+    return None
+
+
+def chat_number_matches(win, number) -> bool:
+    """Open 'Contact info' for the open chat and check its phone number, then close the panel.
+    Used when the chat title alone (a saved name) can't prove which number it is."""
+    want = re.sub(r"\D", "", number)[-8:]
+    btn = auto.ButtonControl(searchFromControl=win, RegexName=r"^Contact info .*", searchDepth=40)
+    if len(want) < 6 or not btn.Exists(0, 0):
+        return False
+    _press(btn)
+    found = False
+    end = time.time() + 4
+    while time.time() < end and not found:
+        time.sleep(0.5)
+        for c, _ in auto.WalkControl(win, maxDepth=45):
+            try:
+                n = (c.Name or "").replace("\xa0", " ").strip()
+                if c.ControlTypeName == "TextControl" and PHONE_TEXT.fullmatch(n) \
+                        and re.sub(r"\D", "", n).endswith(want):
+                    found = True
+                    break
+            except Exception:
+                pass
+    close = _drawer_close(win)
+    if close:
+        _press(close)
+        time.sleep(0.4)
+    return found
+
+
 def open_chat(number, names=(), self_chat=False, timeout=20):
     """Open the chat for `number` and return the main window once it is confirmed, else None."""
     win = _main_window()
@@ -344,6 +389,9 @@ def open_chat(number, names=(), self_chat=False, timeout=20):
         after = chat_title(win)
         if chat_confirmed(before, after, number, names, self_chat):
             return win
+        if after and after == before and time.time() > end - timeout + 3:
+            # still the same chat: maybe it IS the target (saved under a name) - check its number
+            return win if chat_number_matches(win, number) else None
     return None
 
 
