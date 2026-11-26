@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxDesk</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7 7 17M7 9v8h8"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <svg class="ico brand-ico"><use href="#i-wave"/></svg>
+    <span>VoxDesk</span>
+  </div>
+  <label class="switch" title="Turn the service on or off">
+    <input type="checkbox" id="svc-toggle">
+    <span class="track"><span class="thumb"></span></span>
+    <span class="switch-label" id="svc-label">Off</span>
+  </label>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+  <button role="tab" data-tab="calls">Calls</button>
+  <button role="tab" data-tab="settings">Settings</button>
+  <button role="tab" data-tab="setup">Setup</button>
+</nav>
+
+<main>
+  <!-- ======================================================= Dashboard -->
+  <section id="tab-dashboard" class="page">
+    <div class="status" id="status">
+      <span class="dot" id="status-dot"></span>
+      <div>
+        <h1 id="status-title">Starting…</h1>
+        <p class="muted" id="status-sub"></p>
+      </div>
+    </div>
+
+    <div class="lines">
+      <div class="line" id="line-whatsapp"><svg class="ico"><use href="#i-chat"/></svg><span>WhatsApp</span><b></b></div>
+      <div class="line" id="line-cellular"><svg class="ico"><use href="#i-phone"/></svg><span>Phone Link</span><b></b></div>
+    </div>
+
+    <div class="field gap">
+      <span class="label">Answer incoming calls from</span>
+      <div class="seg" id="mode">
+        <button data-mode="all">Everyone</button>
+        <button data-mode="listed">Contacts</button>
+        <button data-mode="off">Nobody</button>
+      </div>
+    </div>
+
+    <h2>New call</h2>
+    <form id="call-form" class="stack">
+      <div class="row">
+        <input id="call-number" inputmode="tel" placeholder="+46 70 174 06 50" autocomplete="off" aria-label="Phone number">
+        <select id="call-channel" aria-label="Line">
+          <option value="whatsapp">WhatsApp</option>
+          <option value="cellular">Phone Link (experimental)</option>
+        </select>
+      </div>
+      <textarea id="call-task" rows="3" placeholder="What should the assistant do? e.g. Confirm tomorrow's 1 pm meeting."></textarea>
+      <p class="hint" id="cell-note" hidden>Phone Link moves the audio of calls you place back to the phone after a few seconds, so the other side may not hear the assistant. Incoming Phone Link calls work.</p>
+      <div class="row end">
+        <span class="msg" id="call-msg"></span>
+        <button class="btn primary" id="call-btn" type="submit"><svg class="ico"><use href="#i-phone"/></svg>Call</button>
+      </div>
+    </form>
+
+    <h2>Recent</h2>
+    <ul class="list" id="recent"></ul>
+    <p class="log muted" id="last-event"></p>
+  </section>
+
+  <!-- ======================================================= Calls -->
+  <section id="tab-calls" class="page" hidden>
+    <div id="calls-list-view">
+      <h1>Calls</h1>
+      <ul class="list" id="calls-list"></ul>
+    </div>
+    <div id="call-view" hidden>
+      <button class="btn ghost" id="call-back"><svg class="ico"><use href="#i-back"/></svg>All calls</button>
+      <h1 id="cv-title"></h1>
+      <p class="muted" id="cv-sub"></p>
+      <div class="transcript" id="cv-body"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= Settings -->
+  <section id="tab-settings" class="page" hidden>
+    <h1>Settings</h1>
+    <form id="settings-form" class="stack">
+      <h2>Assistant</h2>
+      <label class="field"><span class="label">Your name</span>
+        <input id="s-owner" placeholder="Alex" autocomplete="off">
+        <span class="hint">The assistant introduces itself as "your name's assistant".</span></label>
+      <label class="field"><span class="label">Voice</span>
+        <select id="s-voice"><option value="">Loading voices…</option></select></label>
+      <div class="field"><span class="label">Languages it can speak</span>
+        <div class="chips" id="s-langs"></div>
+        <span class="hint">The first one is the default. It switches to the caller's language.</span></div>
+      <label class="field"><span class="label">Greeting for incoming calls</span>
+        <input id="s-greeting" placeholder="Hi, this is {owner_name}'s assistant. How can I help you?"></label>
+      <label class="field"><span class="label">Task for incoming calls</span>
+        <textarea id="s-task" rows="3"></textarea></label>
+      <label class="field"><span class="label">Instructions (prompt)</span>
+        <textarea id="s-prompt" rows="8" class="mono"></textarea>
+        <span class="hint">Use {owner_name} and {task}. Leave empty for the built-in neutral prompt. <button type="button" class="link" id="s-prompt-reset">Show default</button></span></label>
+
+      <h2>Calls</h2>
+      <div class="row two">
+        <label class="field"><span class="label">Max call length (s)</span><input id="s-max" type="number" min="20" max="600"></label>
+        <label class="field"><span class="label">Ring before answering (s)</span><input id="s-ring" type="number" min="0" max="30"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="s-groups"><span>Answer WhatsApp group calls</span></label>
+      <label class="check"><input type="checkbox" id="s-hold"><span>Play a short chime while the assistant connects</span></label>
+      <label class="check"><input type="checkbox" id="s-notify"><span>Send the transcript to my WhatsApp after each call</span></label>
+      <label class="field" id="s-notify-row"><span class="label">My WhatsApp number</span>
+        <input id="s-notify-number" inputmode="tel" placeholder="+46 70 174 06 50"></label>
+
+      <h2>App</h2>
+      <label class="check"><input type="checkbox" id="s-autostart"><span>Start VoxDesk with Windows</span></label>
+      <label class="check"><input type="checkbox" id="s-onlaunch"><span>Turn the service on when VoxDesk starts</span></label>
+      <div class="field"><span class="label">ElevenLabs API key</span>
+        <div class="row"><code id="s-key">not set</code><button type="button" class="btn ghost" data-goto="setup">Change</button></div></div>
+
+      <h2>Connect an AI assistant (MCP)</h2>
+      <p class="hint">Let Claude, Gemini CLI, Antigravity or ChatGPT place calls and read transcripts. Copy this into the client's MCP settings. See docs/MCP.md for each client.</p>
+      <div class="code"><pre id="mcp-snippet"></pre><button type="button" class="btn ghost icon" id="mcp-copy" title="Copy"><svg class="ico"><use href="#i-copy"/></svg></button></div>
+
+      <div class="savebar">
+        <span class="msg" id="s-msg"></span>
+        <button class="btn primary" type="submit">Save and update agent</button>
+      </div>
+    </form>
+    <p class="muted small" id="s-about"></p>
+  </section>
+
+  <!-- ======================================================= Setup -->
+  <section id="tab-setup" class="page" hidden>
+    <h1>Set up VoxDesk</h1>
+    <p class="muted">Four steps. You need an ElevenLabs account, WhatsApp Desktop (English) and VB-Audio Virtual Cable.</p>
+
+    <ol class="steps">
+      <li class="step" id="step-key">
+        <h3>Add your ElevenLabs API key</h3>
+        <ol class="guide">
+          <li>Sign in at <button class="link" data-url="https://elevenlabs.io/app/settings/api-keys">elevenlabs.io › API keys <svg class="ico sm"><use href="#i-ext"/></svg></button></li>
+          <li>Click <b>Create API key</b>, give it a name like "VoxDesk".</li>
+          <li>Under permissions allow: <b>ElevenLabs Agents: Write</b>, <b>Voices: Read</b>, <b>Text to Speech: Access</b>.</li>
+          <li>Copy the key (it starts with <code>sk_</code>) and paste it here.</li>
+        </ol>
+        <div class="row">
+          <input id="k-input" type="password" placeholder="sk_…" autocomplete="off" aria-label="API key">
+          <button class="btn primary" id="k-save">Save key</button>
+        </div>
+        <p class="msg" id="k-msg"></p>
+        <p class="hint">The key is stored in Windows Credential Manager on this PC only. It is never written to a file.</p>
+      </li>
+
+      <li class="step" id="step-audio">
+        <h3>Route the audio</h3>
+        <ol class="guide">
+          <li>Install <button class="link" data-url="https://vb-audio.com/Cable/">VB-Audio Virtual Cable <svg class="ico sm"><use href="#i-ext"/></svg></button> (free) and restart.</li>
+          <li>In Windows Sound settings keep your real speakers as <b>Output</b> and set <b>Input</b> to <b>CABLE Output</b>.</li>
+          <li>WhatsApp Desktop's microphone is set to CABLE Output automatically during calls.</li>
+        </ol>
+        <div class="row"><button class="btn ghost" id="a-check">Check audio</button><span class="msg" id="a-msg"></span></div>
+      </li>
+
+      <li class="step" id="step-agent">
+        <h3>Create your assistant</h3>
+        <label class="field"><span class="label">Your name</span><input id="g-owner" placeholder="Alex"></label>
+        <label class="field"><span class="label">Voice</span><select id="g-voice"><option value="">Add your key first</option></select>
+          <span class="hint">Your own cloned voice appears here if you made one on ElevenLabs.</span></label>
+        <div class="row end"><span class="msg" id="g-msg"></span><button class="btn primary" id="g-create">Create assistant</button></div>
+      </li>
+
+      <li class="step" id="step-done">
+        <h3>Turn it on</h3>
+        <p class="muted">Switch the service on (top right). Incoming WhatsApp calls are answered after a few rings. Make a test call from another phone.</p>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

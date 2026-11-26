@@ -1,0 +1,17 @@
+.superpowers/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec
+# user data never belongs in the repo
+config.json
+config.bad.json
+calls/
+logs/
+jobs/
+control.json
+scan_blocklist.txt
+.env
+*.key

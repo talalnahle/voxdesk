@@ -1,0 +1,9 @@
+elevenlabs==2.68.0
+PyAudioWPatch==0.2.12.9
+uiautomation>=2.0.20
+numpy>=1.26
+keyring>=25
+pywebview==6.2.1
+pystray==0.19.5
+Pillow>=10
+mcp==2.3.0
